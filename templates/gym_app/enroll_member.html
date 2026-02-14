@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Enroll Member - FitZone Gym{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse show" id="sidebarMenu">
+            <div class="position-sticky pt-3">
+                <h5 class="text-white px-3 mb-3">Menu</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}"><i class="fas fa-home me-2"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'class_list' %}"><i class="fas fa-heartbeat me-2"></i> Classes</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Enroll Member in {{ gym_class.name }}</h1>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Select Member *</label>
+                            <select class="form-select" name="member" required>
+                                <option value="">Choose a member</option>
+                                {% for member in members %}
+                                <option value="{{ member.id }}">{{ member.full_name }} - {{ member.email }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Class: <strong>{{ gym_class.name }}</strong><br>
+                            Schedule: <strong>{{ gym_class.get_day_of_week_display }} at {{ gym_class.start_time }}</strong><br>
+                            Available spots: <strong>{{ gym_class.max_participants|add:gym_class.current_participants }}</strong>
+                        </div>
+
+                        <div class="text-end">
+                            <a href="{% url 'class_detail' gym_class.id %}" class="btn btn-secondary me-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Enroll Member</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

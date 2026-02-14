@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FitZone Gym - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center;">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-4">Welcome to FitZone Gym</h1>
+        <p class="lead mb-4">Transform Your Body, Transform Your Life</p>
+        <p class="mb-4">Join our state-of-the-art fitness facility and discover the best version of yourself.</p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg me-3">Join Now</a>
+        {% endif %}
+        <a href="{% url 'about' %}" class="btn btn-outline-light btn-lg">Learn More</a>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Why Choose FitZone?</h2>
+            <p class="text-muted">We offer everything you need to achieve your fitness goals</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-box">
+                    <i class="fas fa-dumbbell feature-icon"></i>
+                    <h4>Modern Equipment</h4>
+                    <p class="text-muted">State-of-the-art fitness equipment from top brands</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-box">
+                    <i class="fas fa-user-tie feature-icon"></i>
+                    <h4>Expert Trainers</h4>
+                    <p class="text-muted">Certified professionals to guide your fitness journey</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-box">
+                    <i class="fas fa-clock feature-icon"></i>
+                    <h4>Flexible Hours</h4>
+                    <p class="text-muted">Open 24/7 to fit your busy schedule</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5" style="background: var(--gradient);">
+    <div class="container">
+        <div class="row text-center text-white">
+            <div class="col-md-3">
+                <h2 class="display-4 fw-bold">{{ total_members }}+</h2>
+                <p>Active Members</p>
+            </div>
+            <div class="col-md-3">
+                <h2 class="display-4 fw-bold">{{ total_trainers }}+</h2>
+                <p>Expert Trainers</p>
+            </div>
+            <div class="col-md-3">
+                <h2 class="display-4 fw-bold">{{ total_classes }}+</h2>
+                <p>Fitness Classes</p>
+            </div>
+            <div class="col-md-3">
+                <h2 class="display-4 fw-bold">100%</h2>
+                <p>Satisfaction Rate</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Classes Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Our Classes</h2>
+            <p class="text-muted">Join any of our exciting fitness classes</p>
+        </div>
+        <div class="row g-4">
+            {% for gym_class in classes %}
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <img src="{{ gym_class.image.url }}" class="card-img-top" alt="{{ gym_class.name }}" style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ gym_class.name }}</h5>
+                        <p class="card-text text-muted">{{ gym_class.description|truncatewords:20 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary">{{ gym_class.get_category_display }}</span>
+                            <small class="text-muted">{{ gym_class.get_day_of_week_display }} at {{ gym_class.start_time }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if user.is_authenticated %}
+        <div class="text-center mt-4">
+            <a href="{% url 'class_list' %}" class="btn btn-primary">View All Classes</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Trainers Section -->
+<section class="py-5" style="background: #f8f9fa;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Our Expert Trainers</h2>
+            <p class="text-muted">Meet our team of fitness professionals</p>
+        </div>
+        <div class="row g-4">
+            {% for trainer in trainers %}
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <img src="{% if trainer.profile_image %}{{ trainer.profile_image.url }}{% else %}https://via.placeholder.com/250{% endif %}" class="card-img-top" alt="{{ trainer.full_name }}" style="height: 250px; object-fit: cover;">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ trainer.full_name }}</h5>
+                        <p class="text-primary mb-2">{{ trainer.specialization }}</p>
+                        <p class="card-text text-muted">{{ trainer.experience_years }} years experience</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if user.is_authenticated %}
+        <div class="text-center mt-4">
+            <a href="{% url 'trainer_list' %}" class="btn btn-primary">View All Trainers</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Announcements Section -->
+{% if announcements %}
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="section-title">Latest News</h2>
+        </div>
+        <div class="row g-4">
+            {% for announcement in announcements %}
+            <div class="col-md-4">
+                <div class="card h-100">
+                    {% if announcement.image %}
+                    <img src="{{ announcement.image.url }}" class="card-img-top" alt="{{ announcement.title }}" style="height: 180px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ announcement.title }}</h5>
+                        <p class="card-text text-muted">{{ announcement.content|truncatewords:20 }}</p>
+                        <small class="text-muted">{{ announcement.publish_date|date:"F d, Y" }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="py-5" style="background: var(--secondary-color);">
+    <div class="container text-center">
+        <h2 class="text-white mb-4">Ready to Start Your Fitness Journey?</h2>
+        <p class="text-white-50 mb-4">Join FitZone today and get access to all our facilities and classes</p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Get Started Now</a>
+        {% else %}
+        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">Go to Dashboard</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

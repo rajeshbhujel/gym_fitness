@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ gym_class.name }} - FitZone Gym{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse show" id="sidebarMenu">
+            <div class="position-sticky pt-3">
+                <h5 class="text-white px-3 mb-3">Menu</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}"><i class="fas fa-home me-2"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'class_list' %}"><i class="fas fa-heartbeat me-2"></i> Classes</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Class Details</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'class_list' %}" class="btn btn-sm btn-outline-secondary me-2"><i class="fas fa-arrow-left me-1"></i> Back</a>
+                    <a href="{% url 'class_update' gym_class.id %}" class="btn btn-sm btn-warning me-2"><i class="fas fa-edit me-1"></i> Edit</a>
+                    <a href="{% url 'class_delete' gym_class.id %}" class="btn btn-sm btn-danger"><i class="fas fa-trash me-1"></i> Delete</a>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card">
+                        <img src="{{ gym_class.image.url }}" alt="{{ gym_class.name }}" class="card-img-top" style="height: 250px; object-fit: cover;">
+                        <div class="card-body text-center">
+                            <h3>{{ gym_class.name }}</h3>
+                            <span class="badge bg-info mb-2">{{ gym_class.get_category_display }}</span>
+                            <span class="badge bg-{% if gym_class.is_active %}success{% else %}secondary{% endif %}">
+                                {% if gym_class.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header"><i class="fas fa-info-circle me-2"></i>Class Information</div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="text-muted">Category</label>
+                                    <p class="mb-0"><strong>{{ gym_class.get_category_display }}</strong></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted">Difficulty Level</label>
+                                    <p class="mb-0"><strong>{{ gym_class.get_difficulty_level_display }}</strong></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted">Trainer</label>
+                                    <p class="mb-0"><strong>{{ gym_class.trainer.full_name|default:"Not assigned" }}</strong></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted">Schedule</label>
+                                    <p class="mb-0"><strong>{{ gym_class.get_day_of_week_display }} at {{ gym_class.start_time }} - {{ gym_class.end_time }}</strong></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted">Participants</label>
+                                    <p class="mb-0"><strong>{{ gym_class.current_participants }} / {{ gym_class.max_participants }}</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header"><i class="fas fa-align-left me-2"></i>Description</div>
+                        <div class="card-body">
+                            <p>{{ gym_class.description }}</p>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-users me-2"></i>Enrolled Members</span>
+                            <a href="{% url 'enroll_in_class' gym_class.id %}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i> Enroll Member</a>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Member</th>
+                                            <th>Email</th>
+                                            <th>Status</th>
+                                            <th>Enrolled Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for enrollment in enrollments %}
+                                        <tr>
+                                            <td>{{ enrollment.member.full_name }}</td>
+                                            <td>{{ enrollment.member.email }}</td>
+                                            <td><span class="badge bg-{{ enrollment.status|default:'secondary' }}">{{ enrollment.status }}</span></td>
+                                            <td>{{ enrollment.enrollment_date|date:"M d, Y" }}</td>
+                                            <td>
+                                                <a href="{% url 'cancel_enrollment' enrollment.id %}" class="btn btn-sm btn-danger" title="Cancel"><i class="fas fa-times"></i></a>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr><td colspan="5" class="text-center text-muted py-3">No enrollments yet</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

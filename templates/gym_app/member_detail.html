@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ member.full_name }} - FitZone Gym{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse show" id="sidebarMenu">
+            <div class="position-sticky pt-3">
+                <h5 class="text-white px-3 mb-3">Menu</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard' %}">
+                            <i class="fas fa-home me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'member_list' %}">
+                            <i class="fas fa-users me-2"></i> Members
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'trainer_list' %}">
+                            <i class="fas fa-user-tie me-2"></i> Trainers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'class_list' %}">
+                            <i class="fas fa-heartbeat me-2"></i> Classes
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Member Details</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'member_list' %}" class="btn btn-sm btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-1"></i> Back
+                    </a>
+                    <a href="{% url 'member_update' member.id %}" class="btn btn-sm btn-warning me-2">
+                        <i class="fas fa-edit me-1"></i> Edit
+                    </a>
+                    <a href="{% url 'member_delete' member.id %}" class="btn btn-sm btn-danger">
+                        <i class="fas fa-trash me-1"></i> Delete
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Profile Card -->
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <img src="{% if member.profile_image %}{{ member.profile_image.url }}{% else %}https://via.placeholder.com/150{% endif %}" alt="{{ member.full_name }}" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                            <h3>{{ member.full_name }}</h3>
+                            <p class="text-muted">{{ member.email }}</p>
+                            <span class="badge badge-custom badge-{{ member.membership_type }}">{{ member.get_membership_type_display }}</span>
+                            <hr>
+                            <div class="text-start">
+                                <p><i class="fas fa-phone me-2"></i>{{ member.phone }}</p>
+                                <p><i class="fas fa-map-marker-alt me-2"></i>{{ member.address|default:"No address provided" }}</p>
+                                <p><i class="fas fa-calendar me-2"></i>Joined {{ member.created_at|date:"F d, Y" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Details Card -->
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-user me-2"></i>Personal Information
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="text-muted">Full Name</label>
+                                    <p class="mb-0"><strong>{{ member.full_name }}</strong></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted">Email</label>
+                                    <p class="mb-0"><strong>{{ member.email }}</strong></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted">Phone</label>
+                                    <p class="mb-0"><strong>{{ member.phone }}</strong></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted">Date of Birth</label>
+                                    <p class="mb-0"><strong>{{ member.date_of_birth|default:"Not provided" }}</strong></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted">Gender</label>
+                                    <p class="mb-0"><strong>{{ member.get_gender_display|default:"Not specified" }}</strong></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted">Address</label>
+                                    <p class="mb-0"><strong>{{ member.address|default:"Not provided" }}</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-id-card me-2"></i>Membership Information
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="text-muted">Membership Type</label>
+                                    <p class="mb-0"><strong>{{ member.get_membership_type_display }}</strong></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted">Status</label>
+                                    <p class="mb-0">
+                                        {% if member.is_membership_valid %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Expired</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted">Start Date</label>
+                                    <p class="mb-0"><strong>{{ member.membership_start|default:"Not set" }}</strong></p>
+                                </div>
+                                <div class="col-md-6">
+="text-muted                                    <label class">End Date</label>
+                                    <p class="mb-0"><strong>{{ member.membership_end|default:"Not set" }}</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-phone-alt me-2"></i>Emergency Contact
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="text-muted">Contact Name</label>
+                                    <p class="mb-0"><strong>{{ member.emergency_contact|default:"Not provided" }}</strong></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="text-muted">Contact Phone</label>
+                                    <p class="mb-0"><strong>{{ member.emergency_phone|default:"Not provided" }}</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Enrollments -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-clipboard-list me-2"></i>Class Enrollments
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Class</th>
+                                            <th>Trainer</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for enrollment in enrollments %}
+                                        <tr>
+                                            <td>{{ enrollment.gym_class.name }}</td>
+                                            <td>{{ enrollment.gym_class.trainer.full_name|default:"N/A" }}</td>
+                                            <td><span class="badge bg-{{ enrollment.status|default:'secondary' }}">{{ enrollment.status }}</span></td>
+                                            <td>{{ enrollment.enrollment_date|date:"M d, Y" }}</td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted py-3">No enrollments</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payments -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-credit-card me-2"></i>Recent Payments
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Amount</th>
+                                            <th>Type</th>
+                                            <th>Method</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for payment in payments %}
+                                        <tr>
+                                            <td>${{ payment.amount }}</td>
+                                            <td>{{ payment.get_payment_type_display }}</td>
+                                            <td>{{ payment.get_payment_method_display }}</td>
+                                            <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted py-3">No payments</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

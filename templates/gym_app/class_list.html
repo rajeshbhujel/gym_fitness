@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Classes - FitZone Gym{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse show" id="sidebarMenu">
+            <div class="position-sticky pt-3">
+                <h5 class="text-white px-3 mb-3">Menu</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}"><i class="fas fa-home me-2"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'member_list' %}"><i class="fas fa-users me-2"></i> Members</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'trainer_list' %}"><i class="fas fa-user-tie me-2"></i> Trainers</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="{% url 'class_list' %}"><i class="fas fa-heartbeat me-2"></i> Classes</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2"><i class="fas fa-heartbeat me-2"></i>Classes</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'class_create' %}" class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i> Add Class</a>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <input type="text" name="search" class="form-control" placeholder="Search classes..." value="{{ search_query|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="category" class="form-select">
+                                <option value="">All Categories</option>
+                                <option value="yoga" {% if category == 'yoga' %}selected{% endif %}>Yoga</option>
+                                <option value="cardio" {% if category == 'cardio' %}selected{% endif %}>Cardio</option>
+                                <option value="strength" {% if category == 'strength' %}selected{% endif %}>Strength</option>
+                                <option value="hiit" {% if category == 'hiit' %}selected{% endif %}>HIIT</option>
+                                <option value="zumba" {% if category == 'zumba' %}selected{% endif %}>Zumba</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">Filter</button>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="{% url 'class_list' %}" class="btn btn-outline-secondary w-100">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card table-card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Class Name</th>
+                                    <th>Category</th>
+                                    <th>Trainer</th>
+                                    <th>Day</th>
+                                    <th>Time</th>
+                                    <th>Participants</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for gym_class in classes %}
+                                <tr>
+                                    <td><strong>{{ gym_class.name }}</strong></td>
+                                    <td><span class="badge bg-info">{{ gym_class.get_category_display }}</span></td>
+                                    <td>{{ gym_class.trainer.full_name|default:"N/A" }}</td>
+                                    <td>{{ gym_class.get_day_of_week_display }}</td>
+                                    <td>{{ gym_class.start_time }} - {{ gym_class.end_time }}</td>
+                                    <td>{{ gym_class.current_participants }}/{{ gym_class.max_participants }}</td>
+                                    <td>
+                                        <a href="{% url 'class_detail' gym_class.id %}" class="btn btn-sm btn-info text-white" title="View"><i class="fas fa-eye"></i></a>
+                                        <a href="{% url 'class_update' gym_class.id %}" class="btn btn-sm btn-warning" title="Edit"><i class="fas fa-edit"></i></a>
+                                        <a href="{% url 'class_delete' gym_class.id %}" class="btn btn-sm btn-danger" title="Delete"><i class="fas fa-trash"></i></a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="7" class="text-center text-muted py-4">No classes found</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            {% if classes.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if classes.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ classes.previous_page_number }}">Previous</a></li>
+                    {% endif %}
+                    {% for num in classes.paginator.page_range %}
+                    {% if classes.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% endif %}
+                    {% endfor %}
+                    {% if classes.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ classes.next_page_number }}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}

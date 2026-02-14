@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Members - FitZone Gym{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse show" id="sidebarMenu">
+            <div class="position-sticky pt-3">
+                <h5 class="text-white px-3 mb-3">Menu</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard' %}">
+                            <i class="fas fa-home me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'member_list' %}">
+                            <i class="fas fa-users me-2"></i> Members
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'trainer_list' %}">
+                            <i class="fas fa-user-tie me-2"></i> Trainers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'class_list' %}">
+                            <i class="fas fa-heartbeat me-2"></i> Classes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'enrollment_list' %}">
+                            <i class="fas fa-clipboard-list me-2"></i> Enrollments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'attendance_list' %}">
+                            <i class="fas fa-calendar-check me-2"></i> Attendance
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'payment_list' %}">
+                            <i class="fas fa-credit-card me-2"></i> Payments
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2"><i class="fas fa-users me-2"></i>Members</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'member_create' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus me-1"></i> Add Member
+                    </a>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <input type="text" name="search" class="form-control" placeholder="Search members..." value="{{ search_query|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="membership_type" class="form-select">
+                                <option value="">All Membership Types</option>
+                                <option value="basic" {% if membership_type == 'basic' %}selected{% endif %}>Basic</option>
+                                <option value="standard" {% if membership_type == 'standard' %}selected{% endif %}>Standard</option>
+                                <option value="premium" {% if membership_type == 'premium' %}selected{% endif %}>Premium</option>
+                                <option value="vip" {% if membership_type == 'vip' %}selected{% endif %}>VIP</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">Filter</button>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="{% url 'member_list' %}" class="btn btn-outline-secondary w-100">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Members Table -->
+            <div class="card table-card">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Photo</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Membership</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for member in members %}
+                                <tr>
+                                    <td>
+                                        {% if member.profile_image %}
+                                        <img src="{{ member.profile_image.url }}" class="profile-img" alt="{{ member.full_name }}">
+                                        {% else %}
+                                        <img src="https://via.placeholder.com/50" class="profile-img" alt="{{ member.full_name }}">
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ member.full_name }}</strong><br>
+                                        <small class="text-muted">Joined {{ member.created_at|date:"M d, Y" }}</small>
+                                    </td>
+                                    <td>{{ member.email }}</td>
+                                    <td>{{ member.phone }}</td>
+                                    <td>
+                                        <span class="badge badge-custom badge-{{ member.membership_type }}">{{ member.get_membership_type_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if member.is_membership_valid %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Expired</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'member_detail' member.id %}" class="btn btn-sm btn-info text-white" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'member_update' member.id %}" class="btn btn-sm btn-warning" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'member_delete' member.id %}" class="btn btn-sm btn-danger" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">No members found</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            {% if members.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if members.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ members.previous_page_number }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    {% for num in members.paginator.page_range %}
+                    {% if members.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > members.number|add:'-3' and num < members.number|add:'3' %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    {% endif %}
+                    {% endfor %}
+                    {% if members.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ members.next_page_number }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}

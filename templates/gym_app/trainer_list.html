@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Trainers - FitZone Gym{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse show" id="sidebarMenu">
+            <div class="position-sticky pt-3">
+                <h5 class="text-white px-3 mb-3">Menu</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard' %}">
+                            <i class="fas fa-home me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'member_list' %}">
+                            <i class="fas fa-users me-2"></i> Members
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'trainer_list' %}">
+                            <i class="fas fa-user-tie me-2"></i> Trainers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'class_list' %}">
+                            <i class="fas fa-heartbeat me-2"></i> Classes
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2"><i class="fas fa-user-tie me-2"></i>Trainers</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'trainer_create' %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus me-1"></i> Add Trainer
+                    </a>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <input type="text" name="search" class="form-control" placeholder="Search trainers..." value="{{ search_query|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="specialization" class="form-select">
+                                <option value="">All Specializations</option>
+                                <option value="yoga" {% if specialization == 'yoga' %}selected{% endif %}>Yoga</option>
+                                <option value="cardio" {% if specialization == 'cardio' %}selected{% endif %}>Cardio</option>
+                                <option value="strength" {% if specialization == 'strength' %}selected{% endif %}>Strength</option>
+                                <option value="hiit" {% if specialization == 'hiit' %}selected{% endif %}>HIIT</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">Filter</button>
+                        </div>
+                        <div class="col-md-2">
+                            <a href="{% url 'trainer_list' %}" class="btn btn-outline-secondary w-100">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Trainers Grid -->
+            <div class="row g-4">
+                {% for trainer in trainers %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <img src="{% if trainer.profile_image %}{{ trainer.profile_image.url }}{% else %}https://via.placeholder.com/250{% endif %}" class="card-img-top" alt="{{ trainer.full_name }}" style="height: 250px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ trainer.full_name }}</h5>
+                            <p class="text-primary mb-2">{{ trainer.specialization }}</p>
+                            <p class="card-text text-muted">{{ trainer.bio|truncatewords:15 }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-info">{{ trainer.experience_years }} years</span>
+                                {% if trainer.is_available %}
+                                <span class="badge bg-success">Available</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Busy</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-top-0">
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'trainer_detail' trainer.id %}" class="btn btn-sm btn-info text-white">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                <a href="{% url 'trainer_update' trainer.id %}" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <a href="{% url 'trainer_delete' trainer.id %}" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center text-muted py-5">
+                    <i class="fas fa-user-tie fa-3x mb-3"></i>
+                    <h4>No trainers found</h4>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if trainers.has_other_pages %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if trainers.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ trainers.previous_page_number }}">Previous</a>
+                    </li>
+                    {% endif %}
+                    {% for num in trainers.paginator.page_range %}
+                    {% if trainers.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > trainers.number|add:'-3' and num < trainers.number|add:'3' %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    {% endif %}
+                    {% endfor %}
+                    {% if trainers.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ trainers.next_page_number }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}

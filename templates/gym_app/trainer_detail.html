@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ trainer.full_name }} - FitZone Gym{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse show" id="sidebarMenu">
+            <div class="position-sticky pt-3">
+                <h5 class="text-white px-3 mb-3">Menu</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}"><i class="fas fa-home me-2"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'trainer_list' %}"><i class="fas fa-user-tie me-2"></i> Trainers</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'class_list' %}"><i class="fas fa-heartbeat me-2"></i> Classes</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Trainer Details</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'trainer_list' %}" class="btn btn-sm btn-outline-secondary me-2"><i class="fas fa-arrow-left me-1"></i> Back</a>
+                    <a href="{% url 'trainer_update' trainer.id %}" class="btn btn-sm btn-warning me-2"><i class="fas fa-edit me-1"></i> Edit</a>
+                    <a href="{% url 'trainer_delete' trainer.id %}" class="btn btn-sm btn-danger"><i class="fas fa-trash me-1"></i> Delete</a>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <img src="{% if trainer.profile_image %}{{ trainer.profile_image.url }}{% else %}https://via.placeholder.com/150{% endif %}" alt="{{ trainer.full_name }}" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                            <h3>{{ trainer.full_name }}</h3>
+                            <p class="text-primary">{{ trainer.specialization }}</p>
+                            <span class="badge bg-{% if trainer.is_available %}success{% else %}secondary{% endif %}">
+                                {% if trainer.is_available %}Available{% else %}Busy{% endif %}
+                            </span>
+                            <hr>
+                            <div class="text-start">
+                                <p><i class="fas fa-envelope me-2"></i>{{ trainer.email }}</p>
+                                <p><i class="fas fa-phone me-2"></i>{{ trainer.phone }}</p>
+                                <p><i class="fas fa-dollar-sign me-2"></i>${{ trainer.hourly_rate }}/hour</p>
+                                <p><i class="fas fa-calendar me-2"></i>Hired {{ trainer.hire_date|default:"N/A"|date:"F d, Y" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header"><i class="fas fa-user me-2"></i>About</div>
+                        <div class="card-body">
+                            <p>{{ trainer.bio|default:"No bio available" }}</p>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header"><i class="fas fa-certificate me-2"></i>Certifications</div>
+                        <div class="card-body">
+                            <p>{{ trainer.certifications|default:"No certifications listed" }}</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-heartbeat me-2"></i>Assigned Classes</div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Class Name</th>
+                                            <th>Category</th>
+                                            <th>Day</th>
+                                            <th>Time</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for gym_class in classes %}
+                                        <tr>
+                                            <td>{{ gym_class.name }}</td>
+                                            <td>{{ gym_class.get_category_display }}</td>
+                                            <td>{{ gym_class.get_day_of_week_display }}</td>
+                                            <td>{{ gym_class.start_time }} - {{ gym_class.end_time }}</td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr><td colspan="4" class="text-center text-muted py-3">No classes assigned</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

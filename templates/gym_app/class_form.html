@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Class - FitZone Gym{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse show" id="sidebarMenu">
+            <div class="position-sticky pt-3">
+                <h5 class="text-white px-3 mb-3">Menu</h5>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}"><i class="fas fa-home me-2"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'class_list' %}"><i class="fas fa-heartbeat me-2"></i> Classes</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2"><i class="fas fa-plus me-2"></i>{{ action }} Class</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'class_list' %}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i> Back</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Class Name *</label>
+                                <input type="text" class="form-control" name="name" value="{{ gym_class.name|default:'' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Trainer</label>
+                                <select class="form-select" name="trainer">
+                                    <option value="">Select Trainer</option>
+                                    {% for trainer in trainers %}
+                                    <option value="{{ trainer.id }}" {% if gym_class.trainer_id == trainer.id %}selected{% endif %}>{{ trainer.full_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Category *</label>
+                                <select class="form-select" name="category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="yoga" {% if gym_class.category == 'yoga' %}selected{% endif %}>Yoga</option>
+                                    <option value="cardio" {% if gym_class.category == 'cardio' %}selected{% endif %}>Cardio</option>
+                                    <option value="strength" {% if gym_class.category == 'strength' %}selected{% endif %}>Strength</option>
+                                    <option value="hiit" {% if gym_class.category == 'hiit' %}selected{% endif %}>HIIT</option>
+                                    <option value="zumba" {% if gym_class.category == 'zumba' %}selected{% endif %}>Zumba</option>
+                                    <option value="pilates" {% if gym_class.category == 'pilates' %}selected{% endif %}>Pilates</option>
+                                    <option value="boxing" {% if gym_class.category == 'boxing' %}selected{% endif %}>Boxing</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Difficulty Level *</label>
+                                <select class="form-select" name="difficulty_level" required>
+                                    <option value="">Select Level</option>
+                                    <option value="beginner" {% if gym_class.difficulty_level == 'beginner' %}selected{% endif %}>Beginner</option>
+                                    <option value="intermediate" {% if gym_class.difficulty_level == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                                    <option value="advanced" {% if gym_class.difficulty_level == 'advanced' %}selected{% endif %}>Advanced</option>
+                                    <option value="all" {% if gym_class.difficulty_level == 'all' %}selected{% endif %}>All Levels</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Day of Week *</label>
+                                <select class="form-select" name="day_of_week" required>
+                                    <option value="">Select Day</option>
+                                    <option value="monday" {% if gym_class.day_of_week == 'monday' %}selected{% endif %}>Monday</option>
+                                    <option value="tuesday" {% if gym_class.day_of_week == 'tuesday' %}selected{% endif %}>Tuesday</option>
+                                    <option value="wednesday" {% if gym_class.day_of_week == 'wednesday' %}selected{% endif %}>Wednesday</option>
+                                    <option value="thursday" {% if gym_class.day_of_week == 'thursday' %}selected{% endif %}>Thursday</option>
+                                    <option value="friday" {% if gym_class.day_of_week == 'friday' %}selected{% endif %}>Friday</option>
+                                    <option value="saturday" {% if gym_class.day_of_week == 'saturday' %}selected{% endif %}>Saturday</option>
+                                    <option value="sunday" {% if gym_class.day_of_week == 'sunday' %}selected{% endif %}>Sunday</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Start Time *</label>
+                                <input type="time" class="form-control" name="start_time" value="{{ gym_class.start_time|default:'09:00' }}" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">End Time *</label>
+                                <input type="time" class="form-control" name="end_time" value="{{ gym_class.end_time|default:'10:00' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Max Participants</label>
+                                <input type="number" class="form-control" name="max_participants" value="{{ gym_class.max_participants|default:'20' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Class Image</label>
+                                <input type="file" class="form-control" name="image" accept="image/*">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" name="description" rows="4">{{ gym_class.description|default:'' }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <a href="{% url 'class_list' %}" class="btn btn-secondary me-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">{{ action }} Class</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
